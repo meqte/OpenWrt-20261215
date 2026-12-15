@@ -35,3 +35,19 @@ sed -i 's/192.168.1.1/192.168.16.10/g' package/base-files/files/bin/config_gener
 # git apply ../config/patches/{0001*,0002*}.patch --directory=feeds/luci
 #
 # ------------------------------- Other ends -------------------------------
+
+# ------------------------------- Passwall latest (Openwrt-Passwall) -------------------------------
+# Replace official passwall and its core libs with the latest Openwrt-Passwall builds.
+# This runs after feeds install -a, before make defconfig.
+core_libs="xray-core v2ray-geodata sing-box chinadns-ng dns2socks hysteria ipt2socks microsocks naiveproxy shadowsocks-rust shadowsocksr-libev simple-obfs tcping v2ray-plugin xray-plugin geoview shadow-tls smartdns"
+# Remove official core libs (replaced by passwall-packages clone below)
+for p in $core_libs; do rm -rf feeds/packages/net/$p; done
+# Remove dangling symlinks left by feeds install -a
+for p in $core_libs; do rm -f package/feeds/packages/$p; done
+# Clone the latest passwall core packages into package/ (scanned by build system)
+git clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages package/passwall-packages
+# Remove official (outdated) luci passwall, then clone the latest
+rm -rf feeds/luci/applications/luci-app-passwall
+rm -f package/feeds/luci/luci-app-passwall
+git clone https://github.com/Openwrt-Passwall/openwrt-passwall package/passwall-luci
+# ------------------------------- Passwall latest ends -------------------------------
